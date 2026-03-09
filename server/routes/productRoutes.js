@@ -11,6 +11,7 @@ import {
     searchProducts,
 }
     from "../controllers/productControllers.js";
+import { upload } from "../Multer/Multer.js";
 
 const router = express.Router();
 
@@ -21,7 +22,7 @@ router.get('/', getProducts);
 router.get('/product/:id', getProduct);
 
 //Route to add a product
-router.post("/product", addProduct);
+router.post("/product", upload.single("image"),addProduct);
 
 //Route to send products based on men,women and kid
 router.get('/category/:category', getByCategory);

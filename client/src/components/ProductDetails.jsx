@@ -1,16 +1,18 @@
-import axios from 'axios';
-import React, { useEffect, useState } from 'react';
+
+import  { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Error, Loading } from './Loading';
 import Similar from './Similar';
 import ReactStars from 'react-stars';
 import { useWishList } from '../context/WishListContext';
 import { useCart } from '../context/CartContext';
+import UseAxiosPublic from '../Hook/AxiosPublic';
 
 const ProductDetails = () => {
     // Destructure context values for wishlist and cart operations
     const { toggleItemWishList, list } = useWishList();
     const { toggleItemCart, cartList } = useCart();
+    const axiosPublic = UseAxiosPublic()
 
     // Get the product ID from the URL params
     const { id } = useParams();
@@ -42,7 +44,7 @@ const ProductDetails = () => {
         let isMounted = true;
         const fetchData = async () => {
             try {
-                const res = await axios.get(`${import.meta.env.VITE_BASE_URL}/api/product/${id}`);
+                const res = await axiosPublic.get(`/api/product/${id}`);
                 if (isMounted) {
                     setProduct(res.data);
                     setLoading(false);
@@ -85,7 +87,7 @@ const ProductDetails = () => {
                                     }
                                 </button>
                                 {/* Product image */}
-                                <img src={product.img} alt={product.title} className='md:w-2/3 m-auto xs:my-8 ' />
+                                <img src={product?.img} alt={product.title} className='md:w-2/3 m-auto xs:my-8 ' />
                             </div>
                             <div className='md:w-1/2 xs:w-full flex flex-col md:justify-between md:pl-4 md:ml-4 h-full'>
                                 <div >

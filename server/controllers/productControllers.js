@@ -1,5 +1,6 @@
+import Cloudinary_ImageStore from "../Cloudinary/Cloudinary_ImageStore.js";
 import Products from "../models/productModel.js";
-
+import fs from "fs";
 //Get all products 
 export const getProducts = async (req, res) => {
     try {
@@ -20,6 +21,7 @@ export const getProduct = async (req, res) => {
             return res.status(400).json({ message: "Product doesn't exist." })
         }
         res.status(200).json(product);
+        
     } catch (error) {
         console.error(`Error while fetching product: ${error.message}`);
         res.status(500).json({ message: error.message });
@@ -27,11 +29,21 @@ export const getProduct = async (req, res) => {
 }
 
 //Add a product
-export const addProduct = async (req, res) => {
+export const addProduct = async (req,res) => {
     try {
-        const { img, brand, title, rating, reviews, sellPrice, orders, mrp, discount } = req.body;
-
-        const newProduct = await Products.create({ img, brand, title, rating, reviews, sellPrice, orders, mrp, discount });
+        const {brand, title, rating, reviews, sellPrice, orders, mrp, discount,category } = req.body;
+         const Image_url = await req.file?.path;
+         if(!Image_url){
+          return res.send({message:"Image is not found "})
+         }
+        const img = await Cloudinary_ImageStore(Image_url);
+        if(!img){
+          return res.status(400).send({message:"Image is not uploaded !"})
+        }
+         fs.unlinkSync(Image_url);
+        
+        const newProduct = await Products.create({ img, brand, title, rating, reviews, sellPrice, orders, mrp, discount,category });
+        console.log('newProduct :: ',newProduct)
         return res.status(201).json({ message: "Product created successfully", product: newProduct });
     } catch (error) {
         console.error(`Error while adding product: ${error.message}`);
